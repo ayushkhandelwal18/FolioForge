@@ -1,0 +1,86 @@
+import { Code2, ExternalLink, Github, Globe, Linkedin, Mail } from 'lucide-react';
+
+export function SocialLinks({ links = {}, email = '', variant = 'pill' }) {
+  const items = [];
+
+  if (links.linkedin) {
+    items.push({
+      key: 'linkedin',
+      label: 'LinkedIn',
+      href: links.linkedin,
+      icon: Linkedin,
+      external: true,
+    });
+  }
+  if (links.github) {
+    items.push({
+      key: 'github',
+      label: 'GitHub',
+      href: links.github,
+      icon: Github,
+      external: true,
+    });
+  }
+  if (links.leetcode) {
+    items.push({
+      key: 'leetcode',
+      label: 'LeetCode',
+      href: links.leetcode,
+      icon: Code2,
+      external: true,
+    });
+  }
+  if (links.website) {
+    items.push({
+      key: 'website',
+      label: 'Website',
+      href: links.website,
+      icon: Globe,
+      external: true,
+    });
+  }
+  if (email) {
+    items.push({
+      key: 'email',
+      label: variant === 'compact' ? 'Email' : email,
+      href: `mailto:${email}`,
+      icon: Mail,
+      external: false,
+    });
+  }
+  if (Array.isArray(links.others)) {
+    links.others.forEach((other, index) => {
+      if (other?.url) {
+        items.push({
+          key: `other-${index}`,
+          label: other.label || 'Link',
+          href: other.url,
+          icon: ExternalLink,
+          external: true,
+        });
+      }
+    });
+  }
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <a
+            key={item.key}
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noreferrer' : undefined}
+            className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="truncate">{item.label}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
