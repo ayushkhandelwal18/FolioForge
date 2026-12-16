@@ -1,8 +1,17 @@
 import { Code2, ExternalLink, Github, Globe, Linkedin, Mail } from 'lucide-react';
 
-export function SocialLinks({ links = {}, email = '', variant = 'pill' }) {
+export function SocialLinks({ links = {}, email = '', variant = 'default', compactEmail = true }) {
   const items = [];
 
+  if (email) {
+    items.push({
+      key: 'email',
+      label: compactEmail ? 'Email' : email,
+      href: `mailto:${email}`,
+      icon: Mail,
+      external: false,
+    });
+  }
   if (links.linkedin) {
     items.push({
       key: 'linkedin',
@@ -39,15 +48,6 @@ export function SocialLinks({ links = {}, email = '', variant = 'pill' }) {
       external: true,
     });
   }
-  if (email) {
-    items.push({
-      key: 'email',
-      label: variant === 'compact' ? 'Email' : email,
-      href: `mailto:${email}`,
-      icon: Mail,
-      external: false,
-    });
-  }
   if (Array.isArray(links.others)) {
     links.others.forEach((other, index) => {
       if (other?.url) {
@@ -64,6 +64,11 @@ export function SocialLinks({ links = {}, email = '', variant = 'pill' }) {
 
   if (items.length === 0) return null;
 
+  const sizeClass =
+    variant === 'icon'
+      ? 'h-9 w-9 justify-center rounded-xl px-0'
+      : 'gap-2 rounded-xl px-3.5 py-2 text-sm';
+
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       {items.map((item) => {
@@ -72,12 +77,14 @@ export function SocialLinks({ links = {}, email = '', variant = 'pill' }) {
           <a
             key={item.key}
             href={item.href}
+            aria-label={item.label}
+            title={item.label}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noreferrer' : undefined}
-            className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+            className={`inline-flex max-w-full items-center border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)] ${sizeClass}`}
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{item.label}</span>
+            {variant !== 'icon' && <span className="truncate">{item.label}</span>}
           </a>
         );
       })}

@@ -1,4 +1,5 @@
 import MotionReveal from './MotionReveal.jsx';
+import SurfaceCard from './SurfaceCard.jsx';
 
 export function slugifySectionTitle(title, index) {
   const slug = String(title || '')
@@ -17,27 +18,39 @@ export default function AdditionalSection({ sections }) {
 
   return (
     <>
-      {validSections.map((section, index) => (
-        <section
-          key={`${section.title}-${index}`}
-          id={slugifySectionTitle(section.title, index)}
-          className="scroll-mt-20 border-t border-[var(--border)] py-12 sm:py-16"
-        >
-          <MotionReveal>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
-              {section.title}
-            </h2>
-            <ul className="mt-5 space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {section.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="wrap-anywhere flex gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]/60" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </MotionReveal>
-        </section>
-      ))}
+      {validSections.map((section, index) => {
+        const isSingle = section.items.length === 1;
+        return (
+          <section
+            key={`${section.title}-${index}`}
+            id={slugifySectionTitle(section.title, index)}
+            className="scroll-mt-20 border-t border-[var(--border)] py-14 sm:py-20"
+          >
+            <div className="container-page">
+              <MotionReveal>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+                  {section.title}
+                </p>
+
+                <div
+                  className={`mt-6 grid gap-4 ${
+                    isSingle ? 'max-w-2xl grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+                  }`}
+                >
+                  {section.items.map((item, itemIdx) => (
+                    <SurfaceCard key={itemIdx} interactive padding="p-4 sm:p-5">
+                      <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text)]">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                        <span className="wrap-anywhere">{item}</span>
+                      </div>
+                    </SurfaceCard>
+                  ))}
+                </div>
+              </MotionReveal>
+            </div>
+          </section>
+        );
+      })}
     </>
   );
 }

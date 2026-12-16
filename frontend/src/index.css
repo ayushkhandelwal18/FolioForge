@@ -1,37 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-subtle: #f3f4f6;
-  --text: #111827;
-  --text-muted: #4b5563;
-  --text-faint: #6b7280;
-  --border: #e5e7eb;
-  --accent: #4338ca;
-  --accent-hover: #3730a3;
-  --accent-soft: #eef2ff;
-  --accent-text: #3730a3;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #b91c1c;
+  --bg: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F4F5;
+  --text: #18181B;
+  --text-muted: #52525B;
+  --border: #E4E4E7;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-soft: rgba(79, 70, 229, 0.08);
+  --accent-text: #4F46E5;
+  --accent-contrast: #FFFFFF;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 6px 20px rgba(24, 24, 27, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(24, 24, 27, 0.06), 0 12px 28px rgba(79, 70, 229, 0.08);
+  --hero-grid-line: rgba(24, 24, 27, 0.045);
+  --hero-glow: rgba(79, 70, 229, 0.09);
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+  --danger-text: #B91C1C;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b0f17;
-  --surface: #111827;
-  --surface-subtle: #1a2234;
-  --text: #f3f4f6;
-  --text-muted: #9ca3af;
-  --text-faint: #6b7280;
-  --border: #1f2937;
-  --accent: #6366f1;
-  --accent-hover: #818cf8;
-  --accent-soft: rgba(99, 102, 241, 0.14);
-  --accent-text: #a5b4fc;
-  --danger-bg: rgba(185, 28, 28, 0.14);
+  --bg: #0B0F19;
+  --surface: #131928;
+  --surface-subtle: #1B2336;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #242C3F;
+  --accent: #818CF8;
+  --accent-hover: #A5B4FC;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-text: #818CF8;
+  --accent-contrast: #0B0F19;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.36), 0 12px 32px rgba(129, 140, 248, 0.12);
+  --hero-grid-line: rgba(241, 245, 249, 0.04);
+  --hero-glow: rgba(129, 140, 248, 0.14);
+  --danger-bg: rgba(185, 28, 28, 0.16);
   --danger-border: rgba(248, 113, 113, 0.35);
-  --danger-text: #fca5a5;
+  --danger-text: #FCA5A5;
 }
 
 html {
@@ -54,6 +63,86 @@ body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.container-page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .container-page {
+    padding-inline: 24px;
+  }
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-interactive {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-interactive {
+    transition: border-color 150ms ease;
+  }
+
+  .card-interactive:hover {
+    transform: none;
+  }
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.hero-backdrop {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 0%, var(--hero-glow), transparent 72%),
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
 }
 
 .wrap-anywhere {
