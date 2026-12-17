@@ -6,14 +6,23 @@ FolioForge turns a PDF resume into a responsive, recruiter-friendly personal por
 
 - **Automatic PDF Parsing**: Extracts text in reading order across all pages and matches hidden PDF hyperlink annotations (such as "GitHub", "LinkedIn", or "Live") to their surrounding text context.
 - **Single-Call Structured AI Extraction**: Uses Google Gemini with a strict JSON response schema and Zod validation, ensuring only verified facts and URLs present in your PDF are included.
-- **Dynamic Single-Template Portfolio**: Renders only sections that have content (for example, hiding Experience when none is present so Projects appear straight after Education) with reusable horizontal sliders for card collections.
-- **Session Persistence & Theme Support**: Saves the generated portfolio in `sessionStorage` so page refreshes do not consume additional AI calls, opens in light theme by default, and includes a dark mode toggle saved in `localStorage`.
+- **Dynamic Portfolio Template**: Derives the hero identity line directly from active work/education or headline data, hides any empty section and its nav link (so Projects follow Education directly when Experience is absent), and renders Projects, Skills, Hackathons, Certifications, and Achievements in equal-height horizontal sliders with `"Read more"` text clamping.
+- **Smooth Scrolling & Motion**: Uses Lenis for inertia scrolling (with horizontal slider wheel passthrough) and Framer Motion for scroll progress, staggered hero reveals, hover lifts, and animated theme/menu transitions while respecting `prefers-reduced-motion`.
+- **Session Persistence & Light-First Theme**: Opens in light theme by default with a dark mode toggle saved in `localStorage`, and caches generated portfolios in `sessionStorage` so refreshes do not cost extra AI calls.
 
 ## Tech Stack
 
 - **Frontend**: React, Vite, Tailwind CSS, Framer Motion, Lenis, Lucide Icons
 - **Backend**: Node.js, Express, Multer (memory storage), `pdfjs-dist`, Zod
 - **AI**: Google Gemini via `@google/genai`
+
+## Design System
+
+The frontend uses a black, green, and orange design system documented in [frontend/DESIGN.md](frontend/DESIGN.md):
+
+- **Typography**: `Space Grotesk` for headings, `Inter` for body
+- **Layout**: `1140px` max width, `16px` card radius, thin `1px` borders, soft shadows
+- **Themes**: Light default (`#FAFAF7` / `#FFFFFF` / `#15803D` / `#C2410C`) and Dark toggle (`#0A0A0A` / `#151515` / `#4ADE80` / `#FB923C`)
 
 ## Setup & Run
 
@@ -49,7 +58,8 @@ Edit `backend/.env`:
 | Variable | Description | Default |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Your Google Gemini API key (required) | `""` |
-| `GEMINI_MODEL` | Gemini model ID | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | Primary Gemini model ID | `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODEL` | Optional model ID used on a single `503` retry | `gemini-3.1-flash-lite` (when primary is `gemini-3.5-flash-lite`) |
 | `PORT` | Backend server port | `5000` |
 | `CLIENT_ORIGIN` | Allowed CORS origin for the frontend | `http://localhost:5173` |
 
@@ -73,7 +83,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Vite proxies `/api` requests to `http://localhost:5000`.
+Open `http://localhost:5173` in your browser. Vite proxies `/api` requests to `http://127.0.0.1:5000`.
 
 ## Folder Structure
 
@@ -155,7 +165,7 @@ folioforge/
 2. **Validation & Extraction**: Multer holds the file in memory while middleware checks the MIME type and `%PDF` magic bytes. `pdfService.js` extracts all page text and maps PDF link annotation rectangles to nearby text lines.
 3. **Structured Generation**: If the PDF contains readable text, `llmService.js` makes a single Gemini request with a strict JSON schema and rules that prevent inventing facts or links.
 4. **Verification**: The response is validated with Zod, non-resume documents are rejected, and every URL is verified against links found in the PDF text or annotations.
-5. **Render & Cache**: The frontend renders the portfolio sections in order and persists the result in `sessionStorage`.
+5. **Render & Cache**: The frontend renders the portfolio (`Navbar`, `Hero`, `About`, `Education`, `Experience`, `Projects`, `Skills`, `Hackathons`, `Certifications`, `Achievements`, custom sections, `Contact`, `Footer`), omits empty sections, and persists the result in `sessionStorage`.
 
 ## Error Handling
 
@@ -165,6 +175,7 @@ All API errors return `{ "error": { "code": "...", "message": "..." } }` without
 - `CORRUPT_PDF`, `PASSWORD_PROTECTED`, `NO_READABLE_TEXT`: Catches damaged, encrypted, or image-only PDFs before any AI call is made.
 - `NOT_A_RESUME`: Rejects valid PDFs that are not resumes or CVs.
 - `MISSING_API_KEY`, `RATE_LIMIT` (429), `MODEL_UNAVAILABLE` (503), `INVALID_LLM_OUTPUT` (502): Handles server configuration and Gemini API limits cleanly (no automatic retry on 429; at most one retry on 503).
+- `BACKEND_UNAVAILABLE` (502): Returned by the Vite dev proxy if the backend server on port `5000` is stopped or unreachable.
 
 ## Limitations
 
