@@ -81,9 +81,9 @@ export function SocialLinks({ links = {}, email = '', variant = 'default', compa
             title={item.label}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noreferrer' : undefined}
-            className={`inline-flex max-w-full items-center border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)] ${sizeClass}`}
+            className={`inline-flex max-w-full cursor-pointer items-center border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] ${sizeClass}`}
           >
-            <Icon className="h-4 w-4 shrink-0" />
+            <Icon className="h-4 w-4 shrink-0 text-[var(--primary)]" />
             {variant !== 'icon' && <span className="truncate">{item.label}</span>}
           </a>
         );

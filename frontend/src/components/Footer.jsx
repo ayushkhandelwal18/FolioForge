@@ -1,9 +1,14 @@
 import { ArrowUp } from 'lucide-react';
 import { SocialLinks } from './SocialLinks.jsx';
 
-export default function Footer({ portfolio }) {
+export default function Footer({ portfolio, onScrollToTarget }) {
   const year = new Date().getFullYear();
   const name = portfolio?.name || 'Portfolio';
+
+  const handleBackToTop = (e) => {
+    e.preventDefault();
+    onScrollToTarget('#hero', 0);
+  };
 
   return (
     <footer className="border-t border-[var(--border)] py-8">
@@ -22,9 +27,10 @@ export default function Footer({ portfolio }) {
 
           <a
             href="#hero"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+            onClick={handleBackToTop}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
-            <ArrowUp className="h-3.5 w-3.5" />
+            <ArrowUp className="h-3.5 w-3.5 text-[var(--primary)]" />
             <span>Back to top</span>
           </a>
         </div>

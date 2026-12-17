@@ -45,7 +45,7 @@ export default function AboutSection({ portfolio }) {
     <section id="about" className="scroll-mt-20 py-14 sm:py-20">
       <div className="container-page">
         <MotionReveal>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
             About
           </p>
 

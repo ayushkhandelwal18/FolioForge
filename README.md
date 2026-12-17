@@ -5,15 +5,14 @@ FolioForge turns a PDF resume into a responsive, recruiter-friendly personal por
 ## Features
 
 - **Automatic PDF Parsing**: Extracts text in reading order across all pages and matches hidden PDF hyperlink annotations (such as "GitHub", "LinkedIn", or "Live") to their surrounding text context.
-- **Profile Photo Support**: Automatically extracts a candidate portrait from the PDF when present (filtering out icons, logos, and banners), or lets you attach a custom photo in the browser.
 - **Single-Call Structured AI Extraction**: Uses Google Gemini with a strict JSON response schema and Zod validation, ensuring only verified facts and URLs present in your PDF are included.
-- **Dynamic Single-Template Portfolio**: Renders only sections that have content (for example, hiding Experience when none is present so Projects appear right after About).
-- **Session Persistence & Theme Support**: Saves the generated portfolio in `sessionStorage` so page refreshes do not consume additional AI calls, and includes a light/dark theme toggle saved in `localStorage`.
+- **Dynamic Single-Template Portfolio**: Renders only sections that have content (for example, hiding Experience when none is present so Projects appear straight after Education) with reusable horizontal sliders for card collections.
+- **Session Persistence & Theme Support**: Saves the generated portfolio in `sessionStorage` so page refreshes do not consume additional AI calls, opens in light theme by default, and includes a dark mode toggle saved in `localStorage`.
 
 ## Tech Stack
 
-- **Frontend**: React, Vite, Tailwind CSS, Framer Motion, Lucide Icons
-- **Backend**: Node.js, Express, Multer (memory storage), `pdfjs-dist`, `pngjs`, Zod
+- **Frontend**: React, Vite, Tailwind CSS, Framer Motion, Lenis, Lucide Icons
+- **Backend**: Node.js, Express, Multer (memory storage), `pdfjs-dist`, Zod
 - **AI**: Google Gemini via `@google/genai`
 
 ## Setup & Run
@@ -103,6 +102,7 @@ folioforge/
 │       └── utils/
 │           └── appError.js
 └── frontend/
+    ├── DESIGN.md
     ├── index.html
     ├── package.json
     ├── vite.config.js
@@ -114,33 +114,45 @@ folioforge/
         │   └── portfolioApi.js
         ├── components/
         │   ├── AboutSection.jsx
+        │   ├── AchievementsSection.jsx
         │   ├── AdditionalSection.jsx
+        │   ├── BrandMark.jsx
+        │   ├── CertificationsSection.jsx
+        │   ├── ClampText.jsx
         │   ├── ContactSection.jsx
-        │   ├── CredentialsSection.jsx
         │   ├── EducationSection.jsx
         │   ├── ExperienceSection.jsx
         │   ├── Footer.jsx
         │   ├── HackathonsSection.jsx
         │   ├── HeroSection.jsx
+        │   ├── HorizontalSlider.jsx
         │   ├── MotionReveal.jsx
         │   ├── Navbar.jsx
         │   ├── ProjectsSection.jsx
+        │   ├── ScrollProgressBar.jsx
         │   ├── SkillsSection.jsx
         │   ├── SocialLinks.jsx
-        │   └── ThemeToggle.jsx
+        │   ├── SurfaceCard.jsx
+        │   ├── ThemeToggle.jsx
+        │   └── landing/
+        │       ├── LandingNavbar.jsx
+        │       └── PortfolioPreviewMockup.jsx
         ├── hooks/
         │   ├── useActiveSection.js
+        │   ├── useLenis.js
         │   ├── usePortfolioSession.js
         │   └── useTheme.js
-        └── pages/
-            ├── LandingPage.jsx
-            └── PortfolioPage.jsx
+        ├── pages/
+        │   ├── LandingPage.jsx
+        │   └── PortfolioPage.jsx
+        └── utils/
+            └── heroIdentity.js
 ```
 
 ## How It Works
 
-1. **Upload**: The user drops a PDF resume (max 5 MB) on the landing page, with an optional local profile photo.
-2. **Validation & Extraction**: Multer holds the file in memory while middleware checks the MIME type and `%PDF` magic bytes. `pdfService.js` extracts all page text, maps PDF link annotation rectangles to nearby text lines, and checks page 1 for a candidate profile photo.
+1. **Upload**: The user drops a PDF resume (max 5 MB) on the landing page.
+2. **Validation & Extraction**: Multer holds the file in memory while middleware checks the MIME type and `%PDF` magic bytes. `pdfService.js` extracts all page text and maps PDF link annotation rectangles to nearby text lines.
 3. **Structured Generation**: If the PDF contains readable text, `llmService.js` makes a single Gemini request with a strict JSON schema and rules that prevent inventing facts or links.
 4. **Verification**: The response is validated with Zod, non-resume documents are rejected, and every URL is verified against links found in the PDF text or annotations.
 5. **Render & Cache**: The frontend renders the portfolio sections in order and persists the result in `sessionStorage`.

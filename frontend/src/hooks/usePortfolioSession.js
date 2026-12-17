@@ -1,72 +1,43 @@
 import { useEffect, useState } from 'react';
 
 const PORTFOLIO_STORAGE_KEY = 'folioforge_portfolio_session';
-const USER_PHOTO_STORAGE_KEY = 'folioforge_user_photo';
 
-function readJsonStorage(key) {
+function readPortfolioStorage() {
   try {
-    const raw = sessionStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
+    const raw = sessionStorage.getItem(PORTFOLIO_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.portfolio || null;
   } catch {
     return null;
   }
 }
 
-function readStringStorage(key) {
-  try {
-    return sessionStorage.getItem(key) || '';
-  } catch {
-    return '';
-  }
-}
-
 export function usePortfolioSession() {
-  const [sessionData, setSessionData] = useState(() => readJsonStorage(PORTFOLIO_STORAGE_KEY));
-  const [userPhoto, setUserPhotoState] = useState(() => readStringStorage(USER_PHOTO_STORAGE_KEY));
+  const [portfolio, setPortfolio] = useState(readPortfolioStorage);
 
   useEffect(() => {
     try {
-      if (sessionData) {
-        sessionStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(sessionData));
+      if (portfolio) {
+        sessionStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ portfolio }));
       } else {
         sessionStorage.removeItem(PORTFOLIO_STORAGE_KEY);
       }
     } catch {
       // Ignore quota errors
     }
-  }, [sessionData]);
-
-  const setUserPhoto = (dataUrl) => {
-    setUserPhotoState(dataUrl || '');
-    try {
-      if (dataUrl) {
-        sessionStorage.setItem(USER_PHOTO_STORAGE_KEY, dataUrl);
-      } else {
-        sessionStorage.removeItem(USER_PHOTO_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore quota errors
-    }
-  };
+  }, [portfolio]);
 
   const saveResult = (result) => {
-    setSessionData({
-      portfolio: result.portfolio,
-      pdfPhotoDataUrl: result.photoDataUrl || '',
-    });
+    setPortfolio(result?.portfolio || null);
   };
 
   const resetPortfolio = () => {
-    setSessionData(null);
+    setPortfolio(null);
   };
 
-  const activePhoto = userPhoto || sessionData?.pdfPhotoDataUrl || '';
-
   return {
-    portfolio: sessionData?.portfolio || null,
-    activePhoto,
-    userPhoto,
-    setUserPhoto,
+    portfolio,
     saveResult,
     resetPortfolio,
   };

@@ -3,19 +3,15 @@ import { MotionConfig } from 'framer-motion';
 import { generatePortfolio } from './api/portfolioApi.js';
 import { useTheme } from './hooks/useTheme.js';
 import { usePortfolioSession } from './hooks/usePortfolioSession.js';
+import { useLenis } from './hooks/useLenis.js';
+import ScrollProgressBar from './components/ScrollProgressBar.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import PortfolioPage from './pages/PortfolioPage.jsx';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
-  const {
-    portfolio,
-    activePhoto,
-    userPhoto,
-    setUserPhoto,
-    saveResult,
-    resetPortfolio,
-  } = usePortfolioSession();
+  const { portfolio, saveResult, resetPortfolio } = usePortfolioSession();
+  const { scrollToTarget } = useLenis(Boolean(portfolio));
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -40,23 +36,23 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <ScrollProgressBar />
       {portfolio ? (
         <PortfolioPage
           portfolio={portfolio}
-          photoDataUrl={activePhoto}
           theme={theme}
           onToggleTheme={toggleTheme}
           onReset={handleReset}
+          onScrollToTarget={scrollToTarget}
         />
       ) : (
         <LandingPage
           theme={theme}
           onToggleTheme={toggleTheme}
           onUploadResume={handleUploadResume}
-          userPhoto={userPhoto}
-          onChangeUserPhoto={setUserPhoto}
           isLoading={isLoading}
           error={error}
+          onScrollToTarget={scrollToTarget}
         />
       )}
     </MotionConfig>

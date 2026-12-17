@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
   FileSearch,
   FileText,
-  ImagePlus,
   LayoutTemplate,
   Link2,
   Loader2,
   MonitorSmartphone,
   ShieldCheck,
   SunMoon,
-  Trash2,
   Upload,
 } from 'lucide-react';
 import BrandMark from '../components/BrandMark.jsx';
@@ -28,21 +27,21 @@ const HOW_IT_WORKS_STEPS = [
     step: '01',
     title: 'Upload',
     description:
-      'Drop your PDF resume (up to 5 MB) and optionally attach a portrait photo stored only in your browser.',
+      'Drop your PDF resume (up to 5 MB). No sign-up, forms, or manual data entry required.',
     icon: Upload,
   },
   {
     step: '02',
     title: 'Extract',
     description:
-      'FolioForge reads your text, preserves layout context, and matches hidden PDF hyperlinks to each section.',
+      'FolioForge reads text across every page and maps hidden PDF hyperlinks to their matching sections.',
     icon: FileSearch,
   },
   {
     step: '03',
     title: 'Portfolio',
     description:
-      'Review a structured, recruiter-friendly portfolio immediately with empty sections automatically omitted.',
+      'Get a structured, recruiter-friendly portfolio immediately with empty sections omitted automatically.',
     icon: LayoutTemplate,
   },
 ];
@@ -51,64 +50,56 @@ const REAL_FEATURES = [
   {
     title: 'Automatic parsing',
     description:
-      'Extracts experience, projects, skills, education, hackathons, and certifications from your PDF with zero manual entry.',
+      'Extracts summary, education, experience, projects, skills, hackathons, and certifications directly from your PDF.',
     icon: FileText,
   },
   {
     title: 'Clickable links',
     description:
-      'Detects embedded PDF link annotations behind words like GitHub, LinkedIn, or Live and connects them cleanly.',
+      'Reads PDF link annotations behind labels like GitHub, LinkedIn, or Live and verifies every URL against the source document.',
     icon: Link2,
   },
   {
     title: 'Light and dark themes',
     description:
-      'Matches your system appearance by default and lets visitors toggle themes with high-contrast readability.',
+      'Opens in crisp light mode by default with an animated toggle to switch to dark mode anytime.',
     icon: SunMoon,
   },
   {
-    title: 'Responsive layout',
+    title: 'Responsive sliders',
     description:
-      'Adapts smoothly from 360px mobile viewports to wide desktops while wrapping long titles, skills, and URLs cleanly.',
+      'Scales cleanly from 360px mobile screens to desktop with equal-height horizontal card sliders and full keyboard navigation.',
     icon: MonitorSmartphone,
   },
 ];
 
-function resizeImageToDataUrl(file, maxSize = 400) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the selected image.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.88));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
+const HERO_STAGGER = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const HERO_ITEM = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 export default function LandingPage({
   theme,
   onToggleTheme,
   onUploadResume,
-  userPhoto,
-  onChangeUserPhoto,
   isLoading,
   error,
+  onScrollToTarget,
 }) {
   const fileInputRef = useRef(null);
-  const photoInputRef = useRef(null);
   const uploadSectionRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [localError, setLocalError] = useState('');
@@ -154,31 +145,12 @@ export default function LandingPage({
     handleSelectedFile(file);
   };
 
-  const handlePhotoChange = async (e) => {
-    setLocalError('');
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      setLocalError('Please choose a valid image file (PNG, JPG, or WebP) for your photo.');
-      return;
-    }
-
-    try {
-      const dataUrl = await resizeImageToDataUrl(file);
-      onChangeUserPhoto(dataUrl);
-    } catch (err) {
-      setLocalError(err.message || 'Could not process the selected photo.');
-    }
-  };
-
   const handleTriggerUpload = () => {
-    uploadSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    onScrollToTarget(uploadSectionRef.current || '#upload-card', -96);
     if (!isLoading) {
       setTimeout(() => {
         fileInputRef.current?.click();
-      }, 150);
+      }, 220);
     }
   };
 
@@ -190,25 +162,50 @@ export default function LandingPage({
         theme={theme}
         onToggleTheme={onToggleTheme}
         onTriggerUpload={handleTriggerUpload}
+        onScrollToTarget={onScrollToTarget}
       />
 
       <main className="flex-1">
         {/* Hero */}
         <section className="hero-backdrop border-b border-[var(--border)] py-14 sm:py-20 lg:py-24">
           <div className="container-page relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <MotionReveal immediate className="min-w-0 lg:col-span-6">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.12]">
-                Turn your PDF resume into a clean portfolio.
-              </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-                Upload your resume once and get a structured, recruiter-friendly portfolio website automatically — no manual entry.
-              </p>
+            <motion.div
+              variants={HERO_STAGGER}
+              initial="hidden"
+              animate="show"
+              className="min-w-0 lg:col-span-6"
+            >
+              <motion.p
+                variants={HERO_ITEM}
+                className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]"
+              >
+                PDF resume to website
+              </motion.p>
 
-              <div id="upload-card" ref={uploadSectionRef} className="mt-8">
+              <motion.h1
+                variants={HERO_ITEM}
+                className="mt-3 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.1]"
+              >
+                Turn your PDF resume into a clean portfolio.
+              </motion.h1>
+
+              <motion.p
+                variants={HERO_ITEM}
+                className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg"
+              >
+                Upload your resume once and get a structured, recruiter-ready portfolio website automatically — zero forms, zero manual entry.
+              </motion.p>
+
+              <motion.div
+                variants={HERO_ITEM}
+                id="upload-card"
+                ref={uploadSectionRef}
+                className="mt-8"
+              >
                 {isLoading ? (
                   <SurfaceCard padding="p-6 sm:p-8">
                     <div className="flex items-center gap-3">
-                      <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
+                      <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
                       <span className="font-heading text-sm font-semibold text-[var(--text)]">
                         Building your portfolio...
                       </span>
@@ -221,9 +218,9 @@ export default function LandingPage({
                         return (
                           <li key={label} className="flex items-center gap-3 text-sm">
                             {isDone ? (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                             ) : isCurrent ? (
-                              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent)]" />
+                              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--primary)]" />
                             ) : (
                               <span className="h-4 w-4 shrink-0 rounded-full border border-[var(--border)]" />
                             )}
@@ -243,7 +240,8 @@ export default function LandingPage({
                   </SurfaceCard>
                 ) : (
                   <SurfaceCard padding="p-4 sm:p-5">
-                    <div
+                    <button
+                      type="button"
                       onDragOver={(e) => {
                         e.preventDefault();
                         setIsDragging(true);
@@ -251,18 +249,10 @@ export default function LandingPage({
                       onDragLeave={() => setIsDragging(false)}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          fileInputRef.current?.click();
-                        }
-                      }}
-                      className={`cursor-pointer rounded-xl border-2 border-dashed px-5 py-8 text-center transition-colors sm:px-6 ${
+                      className={`w-full cursor-pointer rounded-xl border-2 border-dashed px-5 py-9 text-center transition-colors sm:px-6 ${
                         isDragging
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)]/60'
+                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                          : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)]'
                       }`}
                     >
                       <input
@@ -277,7 +267,7 @@ export default function LandingPage({
                         }}
                       />
 
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                         <FileText className="h-6 w-6" />
                       </div>
 
@@ -292,58 +282,7 @@ export default function LandingPage({
                         <Upload className="h-4 w-4" />
                         <span>Upload resume PDF</span>
                       </span>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
-                      <input
-                        ref={photoInputRef}
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handlePhotoChange}
-                      />
-
-                      {userPhoto ? (
-                        <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <img
-                              src={userPhoto}
-                              alt="Selected profile preview"
-                              className="h-7 w-7 shrink-0 rounded-full object-cover"
-                            />
-                            <span className="truncate font-medium text-[var(--text)]">
-                              Custom photo added
-                            </span>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => photoInputRef.current?.click()}
-                              className="font-medium text-[var(--accent-text)] hover:underline"
-                            >
-                              Change
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onChangeUserPhoto('')}
-                              aria-label="Remove custom photo"
-                              className="text-[var(--text-muted)] hover:text-[var(--danger-text)]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => photoInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
-                        >
-                          <ImagePlus className="h-3.5 w-3.5" />
-                          <span>Add photo (optional)</span>
-                        </button>
-                      )}
-                    </div>
+                    </button>
                   </SurfaceCard>
                 )}
 
@@ -356,10 +295,10 @@ export default function LandingPage({
                     <span className="wrap-anywhere">{displayError}</span>
                   </div>
                 )}
-              </div>
-            </MotionReveal>
+              </motion.div>
+            </motion.div>
 
-            <MotionReveal immediate delay={0.08} className="min-w-0 lg:col-span-6">
+            <MotionReveal immediate delay={0.14} className="min-w-0 lg:col-span-6">
               <PortfolioPreviewMockup />
             </MotionReveal>
           </div>
@@ -369,7 +308,7 @@ export default function LandingPage({
         <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-24">
           <div className="container-page">
             <MotionReveal>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
                 How it works
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
@@ -381,14 +320,14 @@ export default function LandingPage({
               {HOW_IT_WORKS_STEPS.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <MotionReveal key={item.step} delay={idx * 0.05} className="h-full">
+                  <MotionReveal key={item.step} delay={idx * 0.06} className="h-full">
                     <SurfaceCard interactive className="flex h-full flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                             <Icon className="h-5 w-5" />
                           </div>
-                          <span className="font-heading text-xs font-bold tracking-wider text-[var(--text-muted)]">
+                          <span className="font-heading rounded-md bg-[var(--highlight-soft)] px-2 py-0.5 text-xs font-bold tracking-wider text-[var(--highlight)]">
                             {item.step}
                           </span>
                         </div>
@@ -414,7 +353,7 @@ export default function LandingPage({
         >
           <div className="container-page">
             <MotionReveal>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
                 Features
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
@@ -426,9 +365,9 @@ export default function LandingPage({
               {REAL_FEATURES.map((feature, idx) => {
                 const Icon = feature.icon;
                 return (
-                  <MotionReveal key={feature.title} delay={idx * 0.04} className="h-full">
+                  <MotionReveal key={feature.title} delay={idx * 0.05} className="h-full">
                     <SurfaceCard interactive className="h-full">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                         <Icon className="h-5 w-5" />
                       </div>
                       <h3 className="mt-4 text-lg font-semibold text-[var(--text)]">
@@ -450,15 +389,15 @@ export default function LandingPage({
           <div className="container-page">
             <MotionReveal>
               <SurfaceCard className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-[var(--text)]">
-                    No database, session-only results
+                    No database, session-only processing
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                    FolioForge has no database and does not store your PDF on disk. Your resume text and links are extracted in memory and sent to Google Gemini solely to structure your portfolio, which stays in your browser session.
+                    FolioForge has no database and never stores your PDF on disk. Your resume text is extracted in memory and processed by Google Gemini to structure your portfolio, which stays in your browser session.
                   </p>
                 </div>
               </SurfaceCard>
@@ -503,10 +442,24 @@ export default function LandingPage({
           </div>
 
           <div className="flex items-center gap-6 text-xs font-medium text-[var(--text-muted)]">
-            <a href="#how-it-works" className="transition-colors hover:text-[var(--text)]">
+            <a
+              href="#how-it-works"
+              onClick={(e) => {
+                e.preventDefault();
+                onScrollToTarget('#how-it-works');
+              }}
+              className="transition-colors hover:text-[var(--primary)]"
+            >
               How it works
             </a>
-            <a href="#features" className="transition-colors hover:text-[var(--text)]">
+            <a
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault();
+                onScrollToTarget('#features');
+              }}
+              className="transition-colors hover:text-[var(--primary)]"
+            >
               Features
             </a>
           </div>

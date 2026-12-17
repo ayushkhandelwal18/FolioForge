@@ -6,7 +6,7 @@ export default function BrandMark({ size = 'md' }) {
     <span className="inline-flex items-center gap-2.5">
       <span
         aria-hidden="true"
-        className={`inline-flex shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs ${iconBox}`}
+        className={`relative inline-flex shrink-0 items-center justify-center bg-[var(--primary)] text-[var(--on-primary)] ${iconBox}`}
       >
         <svg
           viewBox="0 0 24 24"
@@ -21,6 +21,7 @@ export default function BrandMark({ size = 'md' }) {
           <path d="M6 12h8" />
           <path d="M6 4v16" />
         </svg>
+        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--highlight)] ring-2 ring-[var(--bg)]" />
       </span>
       <span className={`font-heading font-bold tracking-tight text-[var(--text)] ${textSize}`}>
         FolioForge

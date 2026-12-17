@@ -25,16 +25,6 @@ const MONTHS = {
   december: 11,
 };
 
-export function getInitials(name) {
-  const parts = String(name || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 export function isCurrentOrFutureEnd(endValue, now = new Date()) {
   const raw = String(endValue || '').trim();
   if (!raw) return false;
@@ -46,7 +36,6 @@ export function isCurrentOrFutureEnd(endValue, now = new Date()) {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
 
-  // Check formats like "May 2027", "Expected June 2026", "2027-05"
   const monthYearMatch = raw.match(
     /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b[\s,.-]*((?:19|20)\d{2})/i
   );

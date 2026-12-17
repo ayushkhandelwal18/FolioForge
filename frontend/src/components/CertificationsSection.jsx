@@ -1,16 +1,26 @@
 import { Award } from 'lucide-react';
+import ClampText from './ClampText.jsx';
+import HorizontalSlider from './HorizontalSlider.jsx';
 import MotionReveal from './MotionReveal.jsx';
 import SurfaceCard from './SurfaceCard.jsx';
 
+function CertificationCard({ cert }) {
+  return (
+    <SurfaceCard interactive padding="p-5" className="flex h-full items-start gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <Award className="h-4 w-4" />
+      </div>
+      <ClampText
+        text={cert}
+        maxChars={130}
+        className="min-w-0 text-sm font-medium leading-relaxed text-[var(--text)]"
+      />
+    </SurfaceCard>
+  );
+}
+
 export default function CertificationsSection({ certifications }) {
   if (!Array.isArray(certifications) || certifications.length === 0) return null;
-
-  const gridClass =
-    certifications.length === 1
-      ? 'max-w-2xl grid-cols-1'
-      : certifications.length === 2
-        ? 'grid-cols-1 sm:grid-cols-2'
-        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
     <section
@@ -19,24 +29,18 @@ export default function CertificationsSection({ certifications }) {
     >
       <div className="container-page">
         <MotionReveal>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
             Certifications
           </p>
         </MotionReveal>
 
-        <div className={`mt-6 grid gap-4 ${gridClass}`}>
-          {certifications.map((cert, idx) => (
-            <MotionReveal key={idx} delay={Math.min(idx * 0.03, 0.18)} className="h-full">
-              <SurfaceCard interactive padding="p-4 sm:p-5" className="flex h-full items-start gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)]">
-                  <Award className="h-4 w-4" />
-                </div>
-                <p className="wrap-anywhere text-sm font-medium leading-relaxed text-[var(--text)]">
-                  {cert}
-                </p>
-              </SurfaceCard>
-            </MotionReveal>
-          ))}
+        <div className="mt-6">
+          <HorizontalSlider
+            items={certifications}
+            label="Certifications"
+            getKey={(_cert, idx) => `cert-${idx}`}
+            renderItem={(cert) => <CertificationCard cert={cert} />}
+          />
         </div>
       </div>
     </section>

@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import Navbar from '../components/Navbar.jsx';
 import HeroSection from '../components/HeroSection.jsx';
 import AboutSection, { buildAboutFacts } from '../components/AboutSection.jsx';
+import EducationSection from '../components/EducationSection.jsx';
 import ExperienceSection from '../components/ExperienceSection.jsx';
 import ProjectsSection from '../components/ProjectsSection.jsx';
 import SkillsSection from '../components/SkillsSection.jsx';
-import EducationSection from '../components/EducationSection.jsx';
 import HackathonsSection from '../components/HackathonsSection.jsx';
 import CertificationsSection from '../components/CertificationsSection.jsx';
 import AchievementsSection from '../components/AchievementsSection.jsx';
@@ -16,15 +16,18 @@ import { useActiveSection } from '../hooks/useActiveSection.js';
 
 export default function PortfolioPage({
   portfolio,
-  photoDataUrl,
   theme,
   onToggleTheme,
   onReset,
+  onScrollToTarget,
 }) {
   const navSections = useMemo(() => {
     const sections = [];
     if (portfolio.summary?.trim() || buildAboutFacts(portfolio).length > 0) {
       sections.push({ id: 'about', label: 'About' });
+    }
+    if (Array.isArray(portfolio.education) && portfolio.education.length > 0) {
+      sections.push({ id: 'education', label: 'Education' });
     }
     if (Array.isArray(portfolio.experience) && portfolio.experience.length > 0) {
       sections.push({ id: 'experience', label: 'Experience' });
@@ -37,9 +40,6 @@ export default function PortfolioPage({
       portfolio.skills.some((g) => Array.isArray(g.items) && g.items.length > 0);
     if (hasSkills) {
       sections.push({ id: 'skills', label: 'Skills' });
-    }
-    if (Array.isArray(portfolio.education) && portfolio.education.length > 0) {
-      sections.push({ id: 'education', label: 'Education' });
     }
     if (Array.isArray(portfolio.hackathons) && portfolio.hackathons.length > 0) {
       sections.push({ id: 'hackathons', label: 'Hackathons' });
@@ -77,15 +77,19 @@ export default function PortfolioPage({
         theme={theme}
         onToggleTheme={onToggleTheme}
         onReset={onReset}
+        onScrollToTarget={onScrollToTarget}
       />
 
       <main>
-        <HeroSection portfolio={portfolio} photoDataUrl={photoDataUrl} />
+        <HeroSection portfolio={portfolio} />
         <AboutSection portfolio={portfolio} />
-        <ExperienceSection experience={portfolio.experience} />
-        <ProjectsSection projects={portfolio.projects} />
-        <SkillsSection skills={portfolio.skills} />
         <EducationSection education={portfolio.education} />
+        <ExperienceSection experience={portfolio.experience} />
+        <ProjectsSection
+          projects={portfolio.projects}
+          githubProfileUrl={portfolio.links?.github}
+        />
+        <SkillsSection skills={portfolio.skills} />
         <HackathonsSection hackathons={portfolio.hackathons} />
         <CertificationsSection certifications={portfolio.certifications} />
         <AchievementsSection achievements={portfolio.achievements} />
@@ -93,7 +97,7 @@ export default function PortfolioPage({
         <ContactSection portfolio={portfolio} />
       </main>
 
-      <Footer portfolio={portfolio} />
+      <Footer portfolio={portfolio} onScrollToTarget={onScrollToTarget} />
     </div>
   );
 }

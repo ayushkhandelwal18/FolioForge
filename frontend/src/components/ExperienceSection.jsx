@@ -11,7 +11,7 @@ export default function ExperienceSection({ experience }) {
     >
       <div className="container-page">
         <MotionReveal>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
             Experience
           </p>
         </MotionReveal>
@@ -27,7 +27,7 @@ export default function ExperienceSection({ experience }) {
                 <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[25px] top-6 h-2.5 w-2.5 rounded-full border-2 border-[var(--accent)] bg-[var(--bg)] sm:-left-[37px]"
+                    className="absolute -left-[25px] top-6 h-2.5 w-2.5 rounded-full border-2 border-[var(--highlight)] bg-[var(--bg)] sm:-left-[37px]"
                   />
 
                   <SurfaceCard as="article" interactive padding="p-5 sm:p-6">
@@ -59,7 +59,7 @@ export default function ExperienceSection({ experience }) {
                       <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[var(--text-muted)]">
                         {item.points.map((point, pIdx) => (
                           <li key={pIdx} className="wrap-anywhere flex gap-2.5">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]/55" />
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--highlight)]" />
                             <span>{point}</span>
                           </li>
                         ))}

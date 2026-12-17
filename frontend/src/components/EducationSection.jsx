@@ -13,7 +13,7 @@ export default function EducationSection({ education }) {
     >
       <div className="container-page">
         <MotionReveal>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
             Education
           </p>
         </MotionReveal>
@@ -57,7 +57,7 @@ export default function EducationSection({ education }) {
                         <span />
                       )}
                       {item.score && (
-                        <span className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)]">
+                        <span className="rounded-lg bg-[var(--primary-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--primary)]">
                           {item.score}
                         </span>
                       )}

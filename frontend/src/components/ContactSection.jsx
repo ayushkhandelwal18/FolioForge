@@ -29,7 +29,7 @@ export default function ContactSection({ portfolio }) {
     >
       <div className="container-page">
         <MotionReveal>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
             Contact
           </p>
 
@@ -48,15 +48,15 @@ export default function ContactSection({ portfolio }) {
                     {phone && (
                       <a
                         href={`tel:${phone}`}
-                        className="inline-flex items-center gap-2 transition-colors hover:text-[var(--text)]"
+                        className="inline-flex items-center gap-2 transition-colors hover:text-[var(--primary)]"
                       >
-                        <Phone className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                        <Phone className="h-4 w-4 shrink-0 text-[var(--highlight)]" />
                         <span>{phone}</span>
                       </a>
                     )}
                     {location && (
                       <span className="wrap-anywhere inline-flex items-center gap-2">
-                        <MapPin className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                        <MapPin className="h-4 w-4 shrink-0 text-[var(--highlight)]" />
                         <span>{location}</span>
                       </span>
                     )}

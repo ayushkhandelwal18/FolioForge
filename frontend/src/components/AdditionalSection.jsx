@@ -28,7 +28,7 @@ export default function AdditionalSection({ sections }) {
           >
             <div className="container-page">
               <MotionReveal>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--highlight)]">
                   {section.title}
                 </p>
 
@@ -40,7 +40,7 @@ export default function AdditionalSection({ sections }) {
                   {section.items.map((item, itemIdx) => (
                     <SurfaceCard key={itemIdx} interactive padding="p-4 sm:p-5">
                       <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text)]">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--highlight)]" />
                         <span className="wrap-anywhere">{item}</span>
                       </div>
                     </SurfaceCard>
